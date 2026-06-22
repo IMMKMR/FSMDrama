@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FSM Learn Buddy - Dashboard</title>
+    <meta name="description" content="FSM Learn Buddy interactive speech and drama practice dashboard for kids">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #F0F4F8;
+            --card-bg: #FFFFFF;
+
+            --fsm-red: #EF4444;
+            --fsm-blue: #3B82F6;
+            --fsm-purple: #8B5CF6;
+            --fsm-yellow: #F59E0B;
+            --fsm-green: #10B981;
+
+            --text-dark: #0F172A;
+            --text-gray: #64748B;
+            --text-light: #94A3B8;
+
+            --border-color: #E2E8F0;
+            --border-radius-lg: 20px;
+            --border-radius-md: 14px;
+            --border-radius-sm: 8px;
+
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+            --shadow-lg: 0 12px 28px rgba(0,0,0,0.08);
+            --shadow-purple: 0 8px 24px -4px rgba(139, 92, 246, 0.35);
+
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ============================================
+           LAYOUT
+           ============================================ */
+        .sidebar {
+            width: 250px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ============================================
+           SIDEBAR
+           ============================================ */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.35rem;
+            font-weight: 900;
+            margin-bottom: 36px;
+            padding: 0 8px;
+        }
+        .logo img { height: 32px; }
+        .logo-text span:nth-child(1) { color: var(--fsm-red); }
+        .logo-text span:nth-child(2) { color: var(--fsm-blue); }
+        .logo-text span:nth-child(3) { color: var(--fsm-yellow); }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: var(--border-radius-sm);
+            color: var(--text-gray);
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+        .nav-item:hover { background: #F1F5F9; color: var(--text-dark); }
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--fsm-purple), #7C3AED);
+            color: white;
+            box-shadow: var(--shadow-purple);
+        }
+        .nav-icon { font-size: 1.15rem; }
+
+        /* Mascot in Sidebar */
+        .sidebar-mascot-wrap {
+            margin-top: 16px;
+            background: linear-gradient(135deg, #F8FAFC, #EEF2FF);
+            border-radius: var(--border-radius-md);
+            padding: 14px 10px;
+            text-align: center;
+            position: relative;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+        .mascot-speech-bubble {
+            background: white;
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: var(--shadow-sm);
+            font-weight: 700;
+            font-size: 0.78rem;
+            color: var(--text-dark);
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            transition: opacity 0.3s, transform 0.3s;
+            border: 1px solid var(--border-color);
+            line-height: 1.4;
+        }
+        .mascot-speech-bubble .sub { font-size: 0.72rem; color: var(--text-gray); font-weight: 600; }
+        .mascot-speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* ============================================
+           TOP NAVIGATION BAR
+           ============================================ */
+        .top-nav {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .top-page-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .top-page-title .module-name {
+            color: var(--text-gray);
+            font-weight: 600;
+        }
+        .header-actions { display: flex; align-items: center; gap: 14px; }
+        .badge {
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            color: #B45309;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .badge-streak { background: #FEF2F2; border-color: #FECACA; color: #DC2626; }
+        .user-profile { display: flex; align-items: center; gap: 10px; }
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            background: #FFE4E6;
+        }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-weight: 800; font-size: 0.9rem; }
+        .user-level { font-size: 0.75rem; color: var(--text-gray); font-weight: 600; }
+
+        /* ============================================
+           DASHBOARD LAYOUT - THE KEY RESTRUCTURE
+           ============================================ */
+        .dashboard {
+            padding: 28px 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* --- Section 1: Welcome Banner with inline stats --- */
+        .welcome-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .welcome-text h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+        .welcome-text h1 .wave { display: inline-block; animation: wave-hand 1.8s infinite; transform-origin: 70% 70%; }
+        @keyframes wave-hand {
+            0%, 60%, 100% { transform: rotate(0deg); }
+            10%, 30% { transform: rotate(14deg); }
+            20% { transform: rotate(-8deg); }
+            40% { transform: rotate(-4deg); }
+            50% { transform: rotate(10deg); }
+        }
+        .welcome-text p {
+            color: var(--text-gray);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .quick-stats {
+            display: flex;
+            gap: 12px;
+        }
+        .qs-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 18px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+        }
+        .qs-chip:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .qs-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .qs-label { font-size: 0.72rem; color: var(--text-gray); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .qs-value { font-size: 1.15rem; font-weight: 900; color: var(--text-dark); line-height: 1; margin-top: 2px; }
+        .qs-value .trend { font-size: 0.7rem; color: var(--fsm-green); margin-left: 4px; font-weight: 800; }
+
+        /* --- Section 2: HERO Practice Card (Full Width) --- */
+        .hero-section {
+            position: relative;
+        }
+        .practice-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 0;
+            border: 2px solid var(--fsm-purple);
+            box-shadow: var(--shadow-purple);
+            position: relative;
+            overflow: hidden;
+        }
+        .practice-card-header {
+            background: linear-gradient(135deg, #8B5CF6, #7C3AED, #6D28D9);
+            color: white;
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .practice-card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .practice-badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .practice-card-body {
+            padding: 28px 32px 24px;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .poem-box {
+            background: linear-gradient(135deg, #FEFCE8, #FFF7ED);
+            border-radius: var(--border-radius-md);
+            padding: 32px 28px;
+            margin-bottom: 24px;
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #1E293B;
+            border: 2px dashed #FDE68A;
+            line-height: 1.9;
+            text-align: center;
+            position: relative;
+        }
+        .poem-box::before {
+            content: '📖';
+            position: absolute;
+            top: -14px;
+            left: 24px;
+            font-size: 1.6rem;
+            background: white;
+            padding: 0 8px;
+            border-radius: 8px;
+        }
+        .poem-box p { margin-bottom: 10px; }
+        .poem-box p:last-child { margin-bottom: 0; }
+
+        /* Action Buttons inside practice */
+        .practice-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .btn {
+            border: none;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+            letter-spacing: 0.3px;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:active { transform: translateY(1px); }
+        .btn-play { background: #EFF6FF; color: var(--fsm-blue); border: 1.5px solid #DBEAFE; }
+        .btn-play:hover { background: #DBEAFE; }
+        .btn-record {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: white;
+            padding: 13px 32px;
+            font-size: 1.05rem;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+            animation: pulse-record 2s infinite;
+            border-radius: 14px;
+        }
+        .btn-record:hover { animation: none; box-shadow: 0 8px 24px rgba(239, 68, 68, 0.5); transform: translateY(-3px) scale(1.02); }
+        @keyframes pulse-record {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .btn-submit-main {
+            background: linear-gradient(135deg, var(--fsm-purple), #7C3AED);
+            color: white;
+            padding: 13px 32px;
+            font-size: 1.05rem;
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+            border-radius: 14px;
+        }
+        .btn-submit-main:hover { box-shadow: 0 8px 24px rgba(139, 92, 246, 0.5); }
+        .btn-download { background: #F8FAFC; color: var(--text-gray); border: 1.5px solid var(--border-color); }
+        .btn-download:hover { background: #F1F5F9; color: var(--text-dark); }
+
+        .tip-bar {
+            background: linear-gradient(90deg, #FFFBEB, #FEF3C7);
+            border-radius: var(--border-radius-sm);
+            padding: 12px 18px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #92400E;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #FDE68A;
+            margin-bottom: 18px;
+        }
+
+        /* Script progress bar inside practice card */
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-gray);
+            margin-bottom: 6px;
+        }
+        .progress-bar-track {
+            width: 100%;
+            height: 10px;
+            background: #F1F5F9;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 50%;
+            background: linear-gradient(90deg, var(--fsm-purple), #A78BFA);
+            border-radius: 5px;
+            transition: width 0.8s ease;
+        }
+
+        /* --- Section 3: Three-Column Secondary Row --- */
+        .secondary-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 0.8fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+        }
+        .card:hover { box-shadow: var(--shadow-lg); }
+
+        .card-title {
+            font-weight: 900;
+            font-size: 1.05rem;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dark);
+        }
+        .card-title .card-title-link {
+            margin-left: auto;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--fsm-blue);
+            text-decoration: none;
+        }
+        .card-title .card-title-link:hover { text-decoration: underline; }
+
+        /* --- AI Feedback Card --- */
+        .feedback-card { display: flex; flex-direction: column; }
+        .radar-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 200px;
+        }
+        .feedback-boxes { display: flex; gap: 10px; margin-top: 14px; }
+        .fb-box {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        .fb-good { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+        .fb-improve { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+        .fb-box .fb-title { font-weight: 800; margin-bottom: 6px; font-size: 0.88rem; }
+        .fb-box .fb-item { font-weight: 800; font-size: 0.78rem; }
+        .fb-good .fb-item { color: var(--fsm-green); }
+        .fb-improve .fb-item { color: var(--fsm-red); }
+
+        /* --- Progress & XP Card --- */
+        .xp-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 800; font-size: 0.9rem; }
+        .xp-bar {
+            height: 12px;
+            background: #F1F5F9;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .xp-fill {
+            height: 100%;
+            width: 84.7%;
+            background: linear-gradient(90deg, var(--fsm-yellow), #FBBF24);
+            border-radius: 6px;
+            transition: width 0.8s ease;
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-box {
+            background: #F8FAFC;
+            border-radius: var(--border-radius-md);
+            padding: 14px 10px;
+            text-align: center;
+            border: 1px solid #E2E8F0;
+            transition: var(--transition-smooth);
+        }
+        .stat-box:hover { border-color: #CBD5E1; background: #F1F5F9; }
+        .stat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-size: 1.1rem;
+        }
+        .stat-value { font-size: 1.35rem; font-weight: 900; color: var(--text-dark); }
+        .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--text-gray); }
+
+        /* --- Daily Goal Card --- */
+        .daily-goal-card {
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+            border: 2px solid #FDE68A;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .goal-ring {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: white;
+            border: 5px solid var(--fsm-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #B45309;
+            margin: 0 auto 14px;
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2);
+            position: relative;
+        }
+        .goal-ring::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 3px dashed #FDE68A;
+            animation: spin-slow 12s linear infinite;
+        }
+        @keyframes spin-slow { to { transform: rotate(360deg); } }
+
+        .goal-status { font-weight: 800; color: #B45309; margin-bottom: 8px; font-size: 0.95rem; }
+        .goal-bar-track {
+            width: 100%;
+            height: 8px;
+            background: #FDE68A;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .goal-bar-fill {
+            height: 100%;
+            width: 33%;
+            background: var(--fsm-yellow);
+            border-radius: 4px;
+            transition: width 0.8s ease;
+        }
+        .goal-encourage { font-size: 0.88rem; font-weight: 800; color: #92400E; }
+
+        /* ============================================
+           RECORD MODAL
+           ============================================ */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(15px);
+            z-index: 2000; display: flex; align-items: center; justify-content: center;
+            opacity: 1; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.hidden { opacity: 0; pointer-events: none; }
+        .record-modal-content {
+            background: #1E293B;
+            width: 90%; max-width: 800px; border-radius: 24px; padding: 40px;
+            position: relative; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            transform: scale(1); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex; flex-direction: column; gap: 30px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .modal-overlay.hidden .record-modal-content { transform: scale(0.9); }
+        .close-btn {
+            position: absolute; top: 20px; right: 25px;
+            background: none; border: none; font-size: 2.5rem; color: #94A3B8;
+            cursor: pointer; transition: color 0.2s; line-height: 1;
+        }
+        .close-btn:hover { color: white; }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 15px;
+        }
+        .modal-header h3 { font-size: 1.5rem; color: white; }
+        .timer-badge {
+            background: rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 8px;
+            font-weight: 800; font-size: 1.5rem; color: white;
+            display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.2);
+        }
+        .timer-badge.recording { background: rgba(227, 24, 55, 0.2); color: #FDA4AF; border-color: var(--fsm-red); }
+        .pulse-dot { width: 12px; height: 12px; background: var(--fsm-red); border-radius: 50%; animation: pulse 1s infinite; }
+        .pulse-dot.hidden { display: none; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        .script-display {
+            font-size: 1.8rem; text-align: center; font-weight: 800; color: #F8FAFC; line-height: 1.5;
+        }
+        .mic-container { display: flex; flex-direction: column; align-items: center; position: relative; margin: 20px 0; }
+        .mic-button {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--text-gray), #475569);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3rem; color: white; cursor: pointer; z-index: 2; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3); border: none;
+        }
+        .mic-button:hover { transform: scale(1.05); }
+        .mic-button.recording { background: var(--fsm-red); box-shadow: 0 0 30px rgba(227, 24, 55, 0.6); }
+        .mic-rings {
+            position: absolute; top: 50px; left: 50%; transform: translate(-50%, -50%);
+            width: 100px; height: 100px; border-radius: 50%; background: rgba(227, 24, 55, 0.4); z-index: 1; opacity: 0;
+        }
+        .mic-rings.recording { animation: ripple 1.5s infinite ease-out; }
+        @keyframes ripple { 0% { width: 100px; height: 100px; opacity: 1; } 100% { width: 300px; height: 300px; opacity: 0; } }
+        .mic-status { margin-top: 20px; font-weight: 700; color: #94A3B8; font-size: 1.1rem; text-align: center; }
+        .modal-actions { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 10px; }
+        .modal-actions .btn {
+            font-size: 0.95rem;
+            height: 48px;
+            padding: 0 20px;
+            flex: 1;
+            min-width: 140px;
+            justify-content: center;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: none;
+            border: none;
+            box-sizing: border-box;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .modal-actions .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .modal-actions .btn-play { background: #FFFFFF; color: #1E293B; }
+        .modal-actions .btn-reset { background: #64748B; color: #FFFFFF; }
+        .modal-actions .btn-download { background: #E2E8F0; color: #1E293B; }
+        .modal-actions .btn-submit {
+            background: #0F4C81;
+            color: #FFFFFF;
+            margin-top: 0;
+            box-shadow: none;
+            border-radius: 6px;
+        }
+        .modal-actions .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* ============================================
+           CSS MASCOT (unchanged structure)
+           ============================================ */
+        article.mascot {
+            --skin: #fca;
+            --skin-dark: #eeb890;
+            --hair: #741;
+            --glasses: #1E293B;
+            --pants: #0F4C81;
+            --pants-dark: #0A365C;
+            --shirt: #FFC72C;
+            --shirt-dark: #D4A217;
+            --shoes: #E31837;
+            position: relative;
+            font-size: 4.4px;
+            width: 80em;
+            aspect-ratio: 1;
+        }
+        article.mascot .legs, article.mascot .shoes { display: none; }
+        article.mascot *, article.mascot *::before, article.mascot *::after { position: absolute; box-sizing: border-box; }
+        article.mascot .body { width: 50%; height: 75%; bottom: 0; left: 50%; translate: -50%; }
+        article.mascot .body .torso { width: 50%; left: 50%; translate: -50%; height: 62%; background: var(--shirt); clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%); }
+        article.mascot .body .shoes { width: 50%; height: 10%; background: linear-gradient(#0000 80%, #0004 0), var(--shoes); bottom: 0; left: 50%; translate: -50%; border-radius: 50% / 100% 100% 0 0; mask: radial-gradient(100% 400% at 0 100%, #000 49%, #0000 calc(49% + 1px)), radial-gradient(100% 400% at 100% 100%, #000 49%, #0000 calc(49% + 1px)); }
+        article.mascot .body .arms { width: 70%; height: 43%; top: 22%; left: 50%; translate: -50%; background: var(--shirt-dark); border-radius: 50% / 100% 100% 0 0; }
+        article.mascot .body .hand { --pos: 25%; left: var(--pos); translate: -50%; width: 20%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(var(--skin-dark), var(--skin)); top: 63%; }
+        article.mascot .body .hand ~ .hand { left: calc(100.5% - var(--pos)); top: 62%; }
+        article.mascot .body .legs { width: 45%; left: 50%; translate: -50%; bottom: 0; height: 55%; border-radius: 100% / 60% 60% 140% 140%; background: linear-gradient(var(--pants-dark) 20%, var(--pants)); clip-path: polygon(0 0, 100% 0, 100% 85%, 55% 85%, 51% 50%, 49% 50%, 45% 85%, 0 85%); }
+        article.mascot .head { top: 5%; width: 60%; height: 38%; left: 50%; translate: -50%; }
+        article.mascot .head .ear { width: 18%; aspect-ratio: 1.5; background: linear-gradient(#6002, #6000), var(--skin-dark); border-radius: 5em; top: 55%; translate: -50%; }
+        article.mascot .head .ear ~ .ear { right: 0; translate: 50%; }
+        article.mascot .head .face { inset: 0; border-radius: 5em; background: linear-gradient(var(--skin-dark), var(--skin)); }
+        article.mascot .head .face .eye { --pos: 26%; left: var(--pos); top: 35%; translate: -50%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 33%, #fff 25%, #0000 calc(25% + 1px)), radial-gradient(circle at 18% 66%, #fff 10%, #0000 calc(10% + 1px)) #000; animation: mascotBlink 4s infinite; }
+        @keyframes mascotBlink { 0%, 9%, 11%, 100% { transform: scaleY(1); } 10% { transform: scaleY(0.1); } }
+        article.mascot .head .face .eye ~ .eye { left: calc(100% - var(--pos)); }
+        article.mascot .head .face .eyebrow { --pos: 26%; left: var(--pos); top: 25%; translate: -50%; width: 33%; aspect-ratio: 4; border-radius: 50% / 100% 3.5em 0 0; background: var(--hair); box-shadow: -1.5em 0.5em 0 -0.5em var(--hair); }
+        article.mascot .head .face .eyebrow ~ .eyebrow { left: calc(100% - var(--pos)); scale: -1 1; }
+        article.mascot .head .face .mouth { width: 12%; height: 3%; background: #000; top: 84%; left: 50%; translate: -50%; border-radius: 10em; animation: mascotTalk 0.5s alternate infinite paused; }
+        article.mascot.talking .head .face .mouth { animation-play-state: running; }
+        @keyframes mascotTalk { 0% { height: 3%; border-radius: 10em; } 100% { height: 8%; border-radius: 5em; top: 82%; } }
+        article.mascot .head .face .goatee { width: 23%; height: 15%; background: var(--hair); top: 97%; left: 50%; translate: -50%; clip-path: polygon(0 0, 100% 0, 85% 90%, 70% 65%, 50% 100%, 30% 65%, 15% 90%); }
+        article.mascot .head .face .hair { left: 55%; top: 0; translate: -50%; width: 35%; height: 15%; background: var(--hair); border-radius: 50% / 0 0 100% 100%; }
+        article.mascot .head .face .hair::before { content: ""; inset: 0; border-radius: 50% / 100% 100% 0 0; background: var(--hair); translate: -30% -100%; transform-origin: 0 100%; rotate: 5deg; }
+        article.mascot .head .face .hair::after { content: ""; width: 40%; aspect-ratio: 1.5; background: var(--hair); right: 0; top: 0; border-radius: 0 100% 0 0; translate: 0 -99%; clip-path: polygon(0 0, 40% 40%, 30% 0, 100% 0, 100% 100%, 0 100%); }
+        article.mascot .head .face .glasses { width: 103%; height: 100%; left: 50%; translate:-50%; background: linear-gradient(90deg, var(--glasses) 6%, #0000 0 44%, var(--glasses) 0 56%, #0000 0 94%, var(--glasses) 0) 0 54% / 100% 1em no-repeat; }
+        article.mascot .head .face .glasses::before, article.mascot .head .face .glasses::after { --pos: 25%; content: ""; width: 40%; height: 52%; border: 0.85em solid var(--glasses); border-radius: 2em; top: 31%; left: var(--pos); translate: -50%; background: linear-gradient(#fff4, #fff0), linear-gradient(-45deg, #0000 45%, #fff3 0 50%, #0000 0 55%, #fff3 0 75%, #0000 0) rgba(15, 76, 129, 0.1); }
+        article.mascot .head .face .glasses::after { left: calc(100% - var(--pos)); }
+
+        /* Mascot Dynamic States */
+        article.mascot .left-hand, article.mascot .right-hand { transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        article.mascot .head, article.mascot .left-eyebrow, article.mascot .right-eyebrow, article.mascot .left-eye, article.mascot .right-eye { transition: all 0.5s ease; }
+        article.mascot.state-thinking .left-hand { transform: translate(20%, -30%); }
+        article.mascot.state-thinking .left-eyebrow { top: 15%; transform: rotate(20deg); }
+        article.mascot.state-thinking .right-eyebrow { top: 30%; transform: rotate(-10deg); }
+        article.mascot.state-thinking .left-eye, article.mascot.state-thinking .right-eye { transform: translate(25%, -25%); }
+        article.mascot.state-thinking .head { transform: rotate(-8deg) translate(-5%, -5%); }
+        article.mascot.state-showing .right-hand { transform: translate(-30%, -40%); }
+        article.mascot.state-showing .left-eye, article.mascot.state-showing .right-eye { transform: translate(-15%, -25%); }
+        article.mascot.state-showing .left-eyebrow, article.mascot.state-showing .right-eyebrow { top: 20%; }
+        article.mascot.state-showing .head { }
+        article.mascot.state-speaking .left-hand { animation: handWaveLeft 0.8s alternate infinite ease-in-out; }
+        article.mascot.state-speaking .right-hand { animation: handWaveRight 0.8s alternate infinite ease-in-out; animation-delay: 0.4s; }
+        article.mascot.state-speaking .head { animation: headBob 1s alternate infinite ease-in-out; }
+        @keyframes handWaveLeft { 0% { transform: translate(0, 0); } 100% { transform: translate(15%, -25%); } }
+        @keyframes handWaveRight { 0% { transform: translate(0, 0); } 100% { transform: translate(-15%, -25%); } }
+        @keyframes headBob { 0% { transform: translateY(0); } 100% { transform: translateY(-3%); } }
+
+        /* ============================================
+           ENTRANCE ANIMATIONS
+           ============================================ */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .welcome-banner { animation: fadeSlideUp 0.5s ease both; }
+        .hero-section { animation: fadeSlideUp 0.5s 0.1s ease both; }
+        .secondary-row > :nth-child(1) { animation: fadeSlideUp 0.5s 0.2s ease both; }
+        .secondary-row > :nth-child(2) { animation: fadeSlideUp 0.5s 0.3s ease both; }
+        .secondary-row > :nth-child(3) { animation: fadeSlideUp 0.5s 0.4s ease both; }
+
+    </style>
+</head>
+<body>
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <img src="./Furtados Speech and Drama Assessment tool_files/FSMLB_Logo_RGB__-01.png" alt="Logo" onerror="this.style.display='none'">
+            <div class="logo-text"><span>FSM</span> <span>LEARN</span> <span>BUDDY</span></div>
+        </div>
+
+        <nav class="nav-menu">
+            <a class="nav-item active" id="nav-practice"><span class="nav-icon">📖</span> My Practice</a>
+            <a class="nav-item" id="nav-progress"><span class="nav-icon">📊</span> Progress & Analytics</a>
+            <a class="nav-item" id="nav-achievements"><span class="nav-icon">🏆</span> Achievements</a>
+            <a class="nav-item" style="margin-top: auto;" id="nav-settings"><span class="nav-icon">⚙️</span> Settings</a>
+        </nav>
+
+        <!-- Mascot -->
+        <div class="sidebar-mascot-wrap">
+            <div class="mascot-speech-bubble" id="mascot-speech">
+                Hi Arjun! 👋<br><span class="sub">You're doing great! Keep practicing.</span>
+            </div>
+            <div style="position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%) scale(0.52); transform-origin: bottom center; z-index: 5;">
+                <article class="mascot" id="animated-mascot" role="img" aria-label="Cartoon Guide">
+                    <div class="body">
+                        <div class="shoes"></div>
+                        <div class="hand left-hand"></div>
+                        <div class="hand right-hand"></div>
+                        <div class="arms"></div>
+                        <div class="legs"></div>
+                        <div class="torso"></div>
+                    </div>
+                    <section class="head">
+                        <div class="ear"></div>
+                        <div class="ear"></div>
+                        <div class="face">
+                            <div class="eye left-eye"></div>
+                            <div class="eye right-eye"></div>
+                            <div class="eyebrow left-eyebrow"></div>
+                            <div class="eyebrow right-eyebrow"></div>
+                            <div class="mouth"></div>
+                            <div class="goatee"></div>
+                            <div class="hair"></div>
+                            <div class="glasses"></div>
+                        </div>
+                    </section>
+                </article>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <main class="main-content">
+
+        <!-- Top Navigation Bar -->
+        <header class="top-nav" id="top-nav">
+            <div class="top-page-title">
+                Current Module: <span class="module-name">Poetry Reading</span>
+            </div>
+            <div class="header-actions">
+                <div class="badge" id="badge-stars">⭐ 235</div>
+                <div class="badge badge-streak" id="badge-streak">🔥 12 Day Streak</div>
+                <div class="user-profile" id="user-profile">
+                    <div class="avatar">👦</div>
+                    <div class="user-info">
+                        <span class="user-name">Arjun Sharma</span>
+                        <span class="user-level">Level 5 • Explorer</span>
+                    </div>
+                    <span style="color: var(--text-gray); margin-left: 4px; cursor: pointer;">▼</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard">
+
+            <!-- ========== SECTION 1: Welcome + Quick Stats ========== -->
+            <div class="welcome-banner">
+                <div class="welcome-text">
+                    <h1><span class="wave">👋</span> Welcome back, Arjun!</h1>
+                    <p>You have 2 practices left for today. Let's keep the streak going!</p>
+                </div>
+                <div class="quick-stats">
+                    <div class="qs-chip" id="qs-goal">
+                        <div class="qs-icon" style="background: #EFF6FF; color: var(--fsm-blue);">🎯</div>
+                        <div>
+                            <div class="qs-label">Today's Goal</div>
+                            <div class="qs-value">65<span style="font-size: 0.8rem; color: var(--text-gray);">%</span></div>
+                        </div>
+                    </div>
+                    <div class="qs-chip" id="qs-score">
+                        <div class="qs-icon" style="background: #F3E8FF; color: var(--fsm-purple);">🛡️</div>
+                        <div>
+                            <div class="qs-label">Speaking Score</div>
+                            <div class="qs-value">84<span class="trend">↑ 6</span></div>
+                        </div>
+                    </div>
+                    <div class="qs-chip" id="qs-level">
+                        <div class="qs-icon" style="background: #FEF3C7; color: var(--fsm-yellow);">🏅</div>
+                        <div>
+                            <div class="qs-label">Level</div>
+                            <div class="qs-value" style="font-size: 1rem;">Explorer</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== SECTION 2: HERO – Practice Card (Full Width) ========== -->
+            <div class="hero-section">
+                <div class="practice-card" id="practice-card">
+                    <div class="practice-card-header">
+                        <h2>📖 This is Me</h2>
+                        <span class="practice-badge">Final Practice 🎯</span>
+                    </div>
+                    <div class="practice-card-body">
+                        <div class="section-label">Read the poem aloud</div>
+                        <div class="poem-box" id="poem-box">
+                            <p>This is me. This is me, from my head to my toes.</p>
+                            <p>I have two eyes, and one little nose.</p>
+                            <p>I can wiggle my ears, and stomp my feet.</p>
+                            <p>From my head to my toes, I'm pretty neat.</p>
+                        </div>
+
+                        <div class="practice-actions">
+                            <button class="btn btn-play" id="btn-play-poem">▶ Listen First</button>
+                            <button class="btn btn-record" id="btn-record-poem" onclick="openRecordModal()">🎤 Record Now</button>
+                            <button class="btn btn-submit-main" id="btn-submit-poem">✈ Submit</button>
+                            <button class="btn btn-download" id="btn-download-poem">↓ Download</button>
+                        </div>
+
+                        <div class="tip-bar" id="tip-bar">
+                            💡 <strong>Tip:</strong>&nbsp; Speak clearly, at a comfortable pace and take natural pauses between lines.
+                        </div>
+
+                        <div class="progress-row">
+                            <span>Script Progress: 3 of 6 Completed</span>
+                            <span>Next unlock at 75% score</span>
+                        </div>
+                        <div class="progress-bar-track">
+                            <div class="progress-bar-fill" id="script-progress-fill" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== SECTION 3: Secondary Row (Feedback + Progress + Goal) ========== -->
+            <div class="secondary-row">
+
+                <!-- Col 1: AI Feedback -->
+                <div class="card feedback-card" id="feedback-card">
+                    <div class="card-title">
+                        🤖 AI Feedback
+                        <a href="#" class="card-title-link">View Details ›</a>
+                    </div>
+                    <div class="radar-container">
+                        <svg viewBox="-40 0 280 220" width="100%" height="100%" style="overflow: visible;">
+                            <polygon points="100,20 180,80 150,170 50,170 20,80" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+                            <polygon points="100,50 150,90 130,145 70,145 50,90" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+                            <line x1="100" y1="100" x2="100" y2="20" stroke="#E2E8F0" stroke-width="1"/>
+                            <line x1="100" y1="100" x2="180" y2="80" stroke="#E2E8F0" stroke-width="1"/>
+                            <line x1="100" y1="100" x2="150" y2="170" stroke="#E2E8F0" stroke-width="1"/>
+                            <line x1="100" y1="100" x2="50" y2="170" stroke="#E2E8F0" stroke-width="1"/>
+                            <line x1="100" y1="100" x2="20" y2="80" stroke="#E2E8F0" stroke-width="1"/>
+                            <polygon points="100,40 160,85 140,150 60,160 30,90" fill="rgba(139, 92, 246, 0.15)" stroke="var(--fsm-purple)" stroke-width="2"/>
+                            <circle cx="100" cy="40" r="4" fill="var(--fsm-purple)"/>
+                            <circle cx="160" cy="85" r="4" fill="var(--fsm-purple)"/>
+                            <circle cx="140" cy="150" r="4" fill="var(--fsm-purple)"/>
+                            <circle cx="60" cy="160" r="4" fill="var(--fsm-purple)"/>
+                            <circle cx="30" cy="90" r="4" fill="var(--fsm-purple)"/>
+                            <text x="100" y="105" text-anchor="middle" font-size="20">⭐</text>
+                            <text x="100" y="8" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-dark)">Pronunciation</text>
+                            <text x="100" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="var(--fsm-purple)">86</text>
+                            <text x="200" y="78" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-dark)">Smooth Reading</text>
+                            <text x="200" y="89" text-anchor="middle" font-size="11" font-weight="800" fill="var(--fsm-purple)">79</text>
+                            <text x="155" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-dark)">Sync Rate</text>
+                            <text x="155" y="199" text-anchor="middle" font-size="11" font-weight="800" fill="var(--fsm-purple)">91</text>
+                            <text x="45" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-dark)">Pauses &amp; Phrasing</text>
+                            <text x="45" y="199" text-anchor="middle" font-size="11" font-weight="800" fill="var(--fsm-purple)">74</text>
+                            <text x="0" y="78" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-dark)">Word Emphasis</text>
+                            <text x="0" y="89" text-anchor="middle" font-size="11" font-weight="800" fill="var(--fsm-purple)">82</text>
+                        </svg>
+                    </div>
+                    <div class="feedback-boxes">
+                        <div class="fb-box fb-good">
+                            <div class="fb-title">✨ Doing great!</div>
+                            <div class="fb-item">✓ Pronunciation is clear</div>
+                            <div class="fb-item">✓ Great word emphasis</div>
+                        </div>
+                        <div class="fb-box fb-improve">
+                            <div class="fb-title">🎯 Let's improve</div>
+                            <div class="fb-item">○ Mind your pauses</div>
+                            <div class="fb-item">○ Read a bit smoother</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 2: Progress & XP -->
+                <div class="card" id="progress-card">
+                    <div class="card-title">📈 Your Progress</div>
+                    <div class="xp-header">
+                        <span>Level 5</span>
+                        <span style="color: var(--text-gray);">847 / 1000 XP</span>
+                    </div>
+                    <div class="xp-bar">
+                        <div class="xp-fill" id="xp-fill"></div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-icon" style="background: #FFEDD5; color: #EA580C;">🔥</div>
+                            <div class="stat-value">7</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon" style="background: #FEE2E2; color: #DC2626;">🎯</div>
+                            <div class="stat-value">23</div>
+                            <div class="stat-label">Sessions</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon" style="background: #FEF3C7; color: #D97706;">🥇</div>
+                            <div class="stat-value">28</div>
+                            <div class="stat-label">Badges</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 3: Daily Goal -->
+                <div class="card daily-goal-card" id="daily-goal-card">
+                    <div class="card-title" style="color: #B45309;">🏆 Daily Goal</div>
+                    <div class="goal-ring">1/3</div>
+                    <div class="goal-status">First Practice Done!</div>
+                    <div class="goal-bar-track">
+                        <div class="goal-bar-fill" id="goal-fill"></div>
+                    </div>
+                    <p class="goal-encourage">Keep going! 2 more to reach your goal! 🌟</p>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ===================== RECORD MODAL ===================== -->
+    <div id="record-modal" class="modal-overlay hidden">
+        <div class="record-modal-content">
+            <button class="close-btn" onclick="closeRecordModal()">×</button>
+            <div class="modal-header">
+                <h3>📖 Read Aloud</h3>
+                <div class="timer-badge" id="recording-timer">
+                    <span class="pulse-dot hidden" id="recording-dot"></span>
+                    <span id="timer-text">0:00</span>
+                </div>
+            </div>
+            <div class="script-display">
+                <p>This is me. This is me, from my head to my toes.</p>
+                <p>I have two eyes, and one little nose.</p>
+                <p>I can wiggle my ears, and stomp my feet.</p>
+                <p>From my head to my toes, I'm pretty neat.</p>
+            </div>
+            <div class="mic-container">
+                <div class="mic-rings" id="mic-rings"></div>
+                <div class="mic-button" id="mic-btn" onclick="toggleRecording()">🎤</div>
+                <p class="mic-status" id="mic-status">Tap to start recording</p>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-play" onclick="playMockRecording()" disabled id="modal-btn-play">▶ Playback</button>
+                <button class="btn btn-reset" onclick="resetRecording()" disabled id="modal-btn-reset">↺ Reset</button>
+                <button class="btn btn-download" disabled id="modal-btn-download">↓ Download</button>
+                <button class="btn btn-submit" onclick="submitRecording()" disabled id="modal-btn-submit">✈ Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Recording Modal Logic ---
+        const recordModal = document.getElementById('record-modal');
+        const recordingDot = document.getElementById('recording-dot');
+        const timerText = document.getElementById('timer-text');
+        const timerBadge = document.getElementById('recording-timer');
+        const micBtn = document.getElementById('mic-btn');
+        const micRings = document.getElementById('mic-rings');
+        const micStatus = document.getElementById('mic-status');
+
+        const btnPlay = document.getElementById('modal-btn-play');
+        const btnReset = document.getElementById('modal-btn-reset');
+        const btnDownload = document.getElementById('modal-btn-download');
+        const btnSubmit = document.getElementById('modal-btn-submit');
+
+        let isRecording = false;
+        let recordingTimer = null;
+        let seconds = 0;
+
+        function openRecordModal() {
+            recordModal.classList.remove('hidden');
+        }
+
+        function closeRecordModal() {
+            if (isRecording) toggleRecording();
+            recordModal.classList.add('hidden');
+        }
+
+        function formatTime(s) {
+            const min = Math.floor(s / 60);
+            const sec = s % 60;
+            return `${min}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        function toggleRecording() {
+            if (!isRecording) {
+                isRecording = true;
+                seconds = 0;
+                timerText.textContent = "0:00";
+                recordingDot.classList.remove('hidden');
+                timerBadge.classList.add('recording');
+                micBtn.classList.add('recording');
+                micRings.classList.add('recording');
+                micStatus.textContent = "Recording... Tap the mic to stop";
+                micBtn.innerHTML = "⏹";
+
+                btnPlay.disabled = true;
+                btnReset.disabled = true;
+                btnDownload.disabled = true;
+                btnSubmit.disabled = true;
+
+                recordingTimer = setInterval(() => {
+                    seconds++;
+                    timerText.textContent = formatTime(seconds);
+                }, 1000);
+            } else {
+                isRecording = false;
+                clearInterval(recordingTimer);
+                recordingDot.classList.add('hidden');
+                timerBadge.classList.remove('recording');
+                micBtn.classList.remove('recording');
+                micRings.classList.remove('recording');
+                micStatus.textContent = "Recording Saved! Play it back or Submit.";
+                micBtn.innerHTML = "🎤";
+
+                btnPlay.disabled = false;
+                btnReset.disabled = false;
+                btnDownload.disabled = false;
+                btnSubmit.disabled = false;
+            }
+        }
+
+        function playMockRecording() {
+            micStatus.textContent = "Playing back your recording... 🔊";
+            btnPlay.disabled = true;
+            setTimeout(() => {
+                micStatus.textContent = "Playback finished.";
+                btnPlay.disabled = false;
+            }, Math.min(seconds * 1000, 3000));
+        }
+
+        function resetRecording() {
+            seconds = 0;
+            timerText.textContent = "0:00";
+            micStatus.textContent = "Tap to start recording";
+            btnPlay.disabled = true;
+            btnReset.disabled = true;
+            btnDownload.disabled = true;
+            btnSubmit.disabled = true;
+        }
+
+        function submitRecording() {
+            micStatus.textContent = "Submitting to your teacher... ✈️";
+            btnSubmit.disabled = true;
+
+            setTimeout(() => {
+                alert("Great job Arjun! Your recording has been submitted successfully! 🎉");
+                closeRecordModal();
+                resetRecording();
+
+                // Update the Dashboard visuals
+                const bars = document.querySelectorAll('.progress-bar-fill');
+                if (bars[0]) { bars[0].style.width = '66%'; }
+
+            }, 1500);
+        }
+
+        // --- Mascot Tip Logic ---
+        const tips = [
+            { text: "Read clearly at a comfortable pace! 📖", state: "state-speaking" },
+            { text: "Hmm... Find a quiet environment so I can hear you! 🤫", state: "state-thinking" },
+            { text: "Look up here! Speak directly into your microphone! 🎤", state: "state-showing" },
+            { text: "Don't forget to emphasize important words! ✨", state: "state-speaking" },
+            { text: "Let me think... Pause naturally between phrases... ⏸️", state: "state-thinking" },
+            { text: "Check this out! You're doing great, Arjun! 🌟", state: "state-showing" },
+            { text: "Are you ready? Press Record when you're set! 🎙️", state: "state-speaking" }
+        ];
+
+        const speechBubble = document.getElementById('mascot-speech');
+        const mascot = document.getElementById('animated-mascot');
+        let currentTipIndex = 0;
+
+        mascot.classList.add(tips[0].state);
+
+        setInterval(() => {
+            speechBubble.style.opacity = '0';
+            speechBubble.style.transform = 'scale(0.9) translateY(5px)';
+            mascot.classList.remove('talking');
+
+            setTimeout(() => {
+                mascot.classList.remove('state-speaking', 'state-thinking', 'state-showing');
+                currentTipIndex = (currentTipIndex + 1) % tips.length;
+                const nextTip = tips[currentTipIndex];
+
+                speechBubble.textContent = nextTip.text;
+                mascot.classList.add(nextTip.state);
+
+                speechBubble.style.opacity = '1';
+                speechBubble.style.transform = 'scale(1) translateY(0)';
+
+                mascot.classList.add('talking');
+                setTimeout(() => {
+                    mascot.classList.remove('talking');
+                }, 2500);
+            }, 500);
+        }, 7000);
+
+        // --- Theme Toggle Logic ---
+        function toggleTheme() {
+            const body = document.documentElement;
+            const currentTheme = body.getAttribute('data-theme');
+            const themeBtn = document.getElementById('theme-toggle');
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                if (themeBtn) themeBtn.textContent = '🌙';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                if (themeBtn) themeBtn.textContent = '☀️';
+            }
+        }
+    </script>
+
+</body>
+</html>
